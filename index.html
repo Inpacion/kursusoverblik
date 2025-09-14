@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kursusoverblik for dyrlæger – find kurser, kongresser og efteruddannelse</title>
+  <meta name="description" content="Enkel kursusportal for dyrlæger med filtrering, sortering, pagination og delbare URL’er. Find kurser, kongresser og efteruddannelse ét sted." />
+  <link rel="icon" href="/assets/logo.svg" />
+  <link rel="preload" href="/assets/styles.css" as="style" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#results">Spring til resultater</a>
+
+  <header class="site-header" role="banner">
+    <div class="wrap">
+      <div class="brand">
+        <img src="/assets/logo.svg" alt="" width="32" height="32" />
+        <span class="brand-title">Kursusoverblik for dyrlæger</span>
+      </div>
+      <nav aria-label="Hovedmenu">
+        <ul class="nav">
+          <li><a href="#about">Om</a></li>
+          <li><a href="#add-course">Tilføj kursus</a></li>
+          <li><a href="#contact">Kontakt</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="site-main" role="main">
+    <!-- Filterpanel -->
+    <section id="filters" class="filters" aria-label="Filtre">
+      <form id="filters-form">
+        <fieldset>
+          <legend>Filtre</legend>
+
+          <label for="audience">Målgruppe</label>
+          <select id="audience" name="audience" multiple>
+            <option value="dyrlæge">Dyrlæge</option>
+            <option value="VSP">VSP</option>
+            <option value="studerende">Studerende</option>
+          </select>
+
+          <label for="type">Type</label>
+          <select id="type" name="type" multiple>
+            <option value="kursus">Kursus</option>
+            <option value="kongres">Kongres</option>
+            <option value="certifikat">Certifikat</option>
+            <option value="webinar">Webinar</option>
+            <option value="workshop">Workshop</option>
+          </select>
+
+          <label for="field">Felt</label>
+          <select id="field" name="field" multiple>
+            <option value="ortopædi">Ortopædi</option>
+            <option value="anæstesi">Anæstesi</option>
+            <option value="billeddiagnostik">Billeddiag.</option>
+            <option value="dermatologi">Dermatologi</option>
+            <option value="kirurgi">Kirurgi</option>
+            <option value="neurologi">Neurologi</option>
+            <option value="onkologi">Onkologi</option>
+            <option value="rehabilitering">Rehabilitering</option>
+          </select>
+
+          <label for="language">Sprog</label>
+          <select id="language" name="language" multiple>
+            <option value="dansk">Dansk</option>
+            <option value="engelsk">Engelsk</option>
+            <option value="svensk">Svensk</option>
+            <option value="norsk">Norsk</option>
+          </select>
+
+          <label for="country">Land/region</label>
+          <input id="country" name="country" type="text" placeholder="Danmark, Sverige …" inputmode="search" />
+
+          <div class="range-group">
+            <label for="daysMin">Antal dage (min)</label>
+            <input id="daysMin" name="daysMin" type="number" min="1" step="1" placeholder="1" />
+            <label for="daysMax">Antal dage (max)</label>
+            <input id="daysMax" name="daysMax" type="number" min="1" step="1" placeholder="3" />
+          </div>
+
+          <div class="range-group">
+            <label for="priceMax">Pris (max DKK)</label>
+            <input id="priceMax" name="priceMax" type="number" min="0" step="100" placeholder="5000" />
+          </div>
+
+          <div class="sort-group">
+            <label for="sort">Sortér</label>
+            <select id="sort" name="sort">
+              <option value="date" selected>Nærmeste dato</option>
+              <option value="price_asc">Pris lav → høj</option>
+            </select>
+          </div>
+
+          <div class="filter-actions">
+            <button id="filters-apply" type="button">Anvend filtre</button>
+            <button id="filters-reset" type="button">Nulstil</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <!-- Statuslinje -->
+    <section class="results-meta" aria-live="polite" aria-atomic="true">
+      <p id="results-count">Indlæser events…</p>
+    </section>
+
+    <!-- Resultatliste -->
+    <section id="results" class="results" aria-label="Resultater" tabindex="-1">
+      <!-- Kort injiceres her via render.js -->
+    </section>
+
+    <!-- Tom-tilstand -->
+    <section id="empty-state" class="empty" hidden>
+      <p><strong>Ingen resultater</strong> – fjern et filter eller justér søgningen.</p>
+    </section>
+
+    <!-- Pagination -->
+    <nav id="pagination" class="pagination" aria-label="Sideinddeling">
+      <!-- Knapper/links injiceres her via pagination.js -->
+    </nav>
+
+    <!-- Skabeloner til JS (ingen styling nødvendigt) -->
+    <template id="event-card-template">
+      <article class="event-card">
+        <header class="event-head">
+          <h3 class="event-title"></h3>
+          <div class="event-provider"></div>
+        </header>
+        <div class="event-meta">
+          <span class="event-dates"></span>
+          <span class="event-location"></span>
+          <span class="event-duration"></span>
+          <span class="event-price"></span>
+        </div>
+        <ul class="event-badges" aria-label="Badges"></ul>
+        <div class="event-actions">
+          <button class="toggle-details" aria-expanded="false" aria-controls="">Mere info ⌄</button>
+          <a class="event-cta" href="#" target="_blank" rel="noopener">Tilmeld hos udbyder</a>
+        </div>
+        <section class="event-details" hidden>
+          <p class="event-description"></p>
+          <dl class="event-more">
+            <div><dt>Målgruppe</dt><dd class="event-audience"></dd></div>
+            <div><dt>Felt</dt><dd class="event-field"></dd></div>
+            <div><dt>Sprog</dt><dd class="event-language"></dd></div>
+            <div><dt>Early bird</dt><dd class="event-earlybird"></dd></div>
+          </dl>
+        </section>
+      </article>
+    </template>
+
+    <!-- Om / Tilføj / Kontakt (enkle ankre til nu) -->
+    <section id="about" class="about">
+      <h2>Om</h2>
+      <p>Portal for åbent tilgængelige kursusdata. Priser/datoer kan ændre sig – tjek altid udbyderen.</p>
+    </section>
+
+    <section id="add-course" class="add-course">
+      <h2>Tilføj kursus</h2>
+      <p>Send link og kort beskrivelse til <a href="#contact">kontakt</a>. Snart kommer der en simpel formular.</p>
+    </section>
+
+    <section id="contact" class="contact">
+      <h2>Kontakt</h2>
+      <p>E-mail: <a href="mailto:info@example.com">info@example.com</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="wrap">
+      <p><strong>Ansvarsfraskrivelse:</strong> Alle data er offentligt tilgængelige. Priser og datoer kan ændre sig – tjek altid hos udbyderen.</p>
+      <p>© <span id="year"></span> Kursusoverblik. Alle rettigheder forbeholdes.</p>
+    </div>
+  </footer>
+
+  <noscript>
+    Denne side kræver JavaScript for at vise filtre, resultater og pagination.
+  </noscript>
+
+  <!-- JS-indstik (logikken kommer i næste trin) -->
+  <script src="/src/render.js" defer></script>
+  <script src="/src/pagination.js" defer></script>
+  <script src="/src/filters.js" defer></script>
+  <script src="/src/app.js" defer></script>
+  <script>
+    // Lille hjælper til årstal i footer – valgfrit
+    document.addEventListener('DOMContentLoaded', () => {
+      const y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear();
+    });
+  </script>
+</body>
+</html>
